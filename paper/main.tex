@@ -12,7 +12,7 @@
 
 \begin{document}
 
-\title{Knowledge Desk: Role-Aware Hybrid Retrieval and Evidence-First Answering for Trustworthy Enterprise Document Question Answering}
+\title{Access Control Belongs in Retrieval: Building and Evaluating a Secure Enterprise Question-Answering System}
 
 \author{Pranav~Aggarwal,
         [Co-author~2],
@@ -22,51 +22,57 @@
 \thanks{The authors are with [Department], RV College of Engineering, Bengaluru, India.}%
 \thanks{Corresponding author: Pranav Aggarwal. [Contact e-mail]}}
 
-\markboth{Preprint}{Aggarwal \MakeLowercase{\textit{et al.}}: Knowledge Desk}
+\markboth{Preprint}{Aggarwal \MakeLowercase{\textit{et al.}}: Access Control Belongs in Retrieval}
 
 \maketitle
 
 \begin{abstract}
-Enterprise knowledge assistants must answer questions from internal documents while respecting who is allowed to read what, and while never presenting unsupported text as fact. Large language models make this hard: they can hallucinate, and retrieval-augmented pipelines frequently apply access control only after retrieval, if at all. We present \emph{Knowledge Desk}, a complete document question-answering system built without a generative model. It combines (i) structure-aware parsing and chunking of eight file formats, (ii) hybrid dense--lexical retrieval fused by reciprocal rank fusion, (iii) role-aware \emph{pre-filtering} that restricts the candidate set to passages the requesting role may read before any scoring, (iv) an evidence-first answer guard that quotes source sentences with citations or abstains, and (v) a hash-chained, append-only audit log. We evaluate the real implementation on a synthetic enterprise benchmark of \NDocs{} documents, \NFacts{} facts and \NAnswerable{} answerable plus \NUnanswerable{} unanswerable questions, repeated over \NSeeds{} random corpora. A retrieval pipeline without access control exposed a restricted passage in the top five results for \TopFiveNoAcl\% of unauthorised questions and leaked restricted content in \LeakNoAcl\% of answers; role-aware filtering leaked in \LeakPre\% of cases, and all \AuditDetected{} of \AuditTrials{} audit-log tampering attempts were detected. Hybrid retrieval was the most robust retriever across query styles (best on synonym-phrased questions, Recall@1 \RSynHyOne\% versus \RSynBmOne\% for BM25), although BM25 was strongest on keyword-aligned questions. Two honest negative findings shape the design discussion: pre- and post-filtering gave near-identical accuracy on our benchmark, so the case for pre-filtering is structural rather than empirical; and the deployed answer guard answered \GStdFalse\% of unanswerable questions, which we reduce to \GEAllFalse\% with a simple entity-span guard. We discuss limits of purely extractive answering and of our synthetic evaluation.
+Enterprise question-answering assistants must answer from internal documents without revealing a document to anyone who is not cleared to read it. A common shortcut is to retrieve from the whole collection and tell the language model, in its prompt, which content the user may see. We test where access control should live, using \emph{Knowledge Desk}, a complete open-source system with hybrid dense--lexical retrieval, role-aware filtering applied inside both retrieval paths, an evidence-first extractive answer stage, and a hash-chained audit log. On a synthetic enterprise benchmark with near-duplicate documents and five access levels, evaluated end to end on the real implementation, a generative pipeline that enforced access only in its prompt leaked restricted values in \LlmLeakPrompt\% of unauthorised questions, barely fewer than with no access control (\LlmLeakNoAcl\%). Filtering inside retrieval leaked in none of the cases, for both generative and extractive answering. Filtering before ranking was only slightly more accurate than filtering after it (\DPrePost{} points at one passage, significant but small), so the main argument for pre-filtering is structural. On top of secure retrieval, a local 7B language model answered more questions correctly than verbatim extraction (\CmpLlmCorr\% versus \CmpExtCorr\%) but answered \CmpLlmFalse\% of unanswerable questions, against \CmpEsgFalse\% for extraction with an entity-span guard that we propose. A held-out evaluation shows that this guard depends on a naming convention and transfers only partly, which leaves reliable abstention open. We also identify \emph{silent substitution}, where a filtered system answers a restricted question from a similar readable document, and report retrieval, scalability and audit results with paired significance tests.
 \end{abstract}
 
 \begin{IEEEkeywords}
-Retrieval-augmented generation, enterprise search, access control, hybrid retrieval, hallucination, audit logging, question answering.
+Retrieval-augmented generation, access control, enterprise search, hallucination, abstention, hybrid retrieval, audit logging.
 \end{IEEEkeywords}
 
 \section{Introduction}
-\IEEEPARstart{O}{rganisations} accumulate policies, procedures and project documentation in many file formats, and employees spend considerable time searching them. Retrieval-augmented generation (RAG) \cite{lewis2020rag,gao2023ragsurvey} promises natural-language access to such collections by retrieving relevant passages and letting a language model compose an answer. Deploying this in an enterprise raises three problems that academic benchmarks rarely test.
+\IEEEPARstart{O}{rganisations} want to let employees ask questions of internal policies, procedures and plans in plain language. Retrieval-augmented generation (RAG) \cite{lewis2020rag,gao2023ragsurvey} is the standard way to build such assistants: retrieve relevant passages, then let a language model compose an answer. Enterprise documents, however, have different audiences. A salary band is for HR, a budget for managers, an acquisition plan for administrators. The assistant must never reveal restricted content to a user who is not cleared for it, and it must not present unsupported text as fact \cite{ji2023hallucination,huang2023hallucination}.
 
-\emph{First, authorisation.} Documents have different audiences: a salary band is for HR, an acquisition plan for administrators. If a retriever ranks passages from the whole corpus and access is checked afterwards, or only on the final answer, restricted text may enter the model context, the logs, or the answer \cite{zeng2024privacy,position2025participant}. \emph{Second, trust.} Generative models can produce fluent but unsupported statements \cite{ji2023hallucination,huang2023hallucination}, and retrieved context is used unevenly \cite{liu2023lost}. \emph{Third, accountability:} an operator must later be able to show what was asked and answered, and detect tampering with that record.
+Where should access control be enforced? Retrieval data can leak through RAG systems \cite{zeng2024privacy}, and language models can be steered by text in their context \cite{greshake2023indirect}. Recent work argues that every piece of content used by an enterprise assistant must be authorised for its users \cite{position2025participant}, and some architectures filter documents by role \cite{simplearch2024,arbiter2025}. Yet implementations frequently retrieve from the whole collection and rely on the prompt, or on a filter applied after ranking. There is little controlled evidence on how these designs compare, and on what happens to answer quality once filtering is done correctly.
 
-We study a deliberately conservative design point: a system that never generates text. Answers are sentences or table rows quoted verbatim from retrieved passages, each with a citation, and the system abstains when evidence is insufficient. This removes one class of hallucination by construction, but, as we show, it does not remove \emph{wrong} answers: a verbatim sentence about the wrong entity is faithful yet incorrect. Studying where such a system fails is the point of this paper.
+We study these questions with a working system rather than a simulation. Knowledge Desk parses eight file formats, retrieves with a fusion of dense and BM25 rankings, applies role-based access control inside the database queries of both retrieval paths, answers by quoting source sentences with citations or abstaining, and records every action in a tamper-evident log. We evaluate the real implementation, and a generative pipeline built on the same retrieval, on a benchmark designed to stress entity discrimination and access control.
 
-\subsection*{Contributions}
+\subsection*{Findings and contributions}
 \begin{enumerate}
-\item A complete, working architecture (Section~\ref{sec:system}) integrating multi-format parsing, hybrid retrieval, role-aware pre-filtering, an evidence-first answer guard and a tamper-evident audit log, whose source code accompanies this paper.
-\item A reproducible benchmark generator and evaluation of the \emph{real} implementation (Section~\ref{sec:eval}), with near-duplicate documents that stress entity discrimination, role-specific access labels, and unanswerable questions.
-\item Empirical findings (Section~\ref{sec:results}), including negative ones: access-control pre-filtering matches post-filtering in accuracy on our benchmark; BM25 beats dense retrieval on keyword-aligned queries while hybrid retrieval is the most robust overall; and a lexical answer guard is too permissive on near-duplicate entities.
-\item An entity-span guard that cuts false answers and wrong-entity answers substantially, with an analysis of its assumptions (Section~\ref{sec:guard}).
+\item \textbf{Prompt-level access control fails.} Telling a language model which classifications the user may see leaked restricted values in \LlmLeakPrompt\% of unauthorised questions (no access control: \LlmLeakNoAcl\%). Filtering inside retrieval leaked in \LlmLeakPre\% (generative) and \LlmLeakExtPre\% (extractive) of cases (Section~\ref{sec:r-acl}).
+\item \textbf{Pre- versus post-filtering.} Both prevent leakage; pre-filtering is slightly but significantly more accurate when few passages are used, and its main justification is structural. We also show that the full-text path must be filtered inside the query, a detail our own first implementation missed (Section~\ref{sec:system}).
+\item \textbf{Silent substitution.} With correct filtering, a restricted question may be answered from a readable near-duplicate document about a different entity: no leak, but a misleading answer (Section~\ref{sec:r-acl}).
+\item \textbf{Generation versus extraction on secure retrieval.} The language model is more accurate; extraction with our entity-span guard abstains far more reliably on unanswerable questions (Section~\ref{sec:r-answer}).
+\item \textbf{An honest generalisation study} of the entity-span guard on held-out data, and paired significance tests for every headline comparison (Sections~\ref{sec:r-guard} and~\ref{sec:r-retrieval}).
+\item \textbf{An open implementation and benchmark generator}, from which every number in this paper is regenerated.
 \end{enumerate}
 
 \section{Related Work}
 \subsection{Retrieval-augmented generation}
-RAG combines a retriever with a generator \cite{lewis2020rag}; earlier and related work includes retrieval-augmented pre-training \cite{guu2020realm}, fusion-in-decoder reading of retrieved passages \cite{izacard2021fid}, and reflection-based control of retrieval \cite{asai2023selfrag}. Surveys \cite{gao2023ragsurvey} and engineering studies of failure points \cite{barnett2024failure} stress that retrieval quality bounds answer quality. Dense bi-encoder retrieval \cite{karpukhin2020dpr,reimers2019sbert} is complemented by lexical ranking such as BM25 \cite{robertson2009bm25}, and the BEIR benchmark showed that BM25 remains a strong zero-shot baseline \cite{thakur2021beir}. We use a recent open embedding model \cite{xiao2023cpack}.
+RAG couples a retriever with a generator \cite{lewis2020rag}; related approaches include retrieval-augmented pre-training \cite{guu2020realm}, fusion-in-decoder \cite{izacard2021fid} and self-reflective retrieval \cite{asai2023selfrag}. Surveys \cite{gao2023ragsurvey} and failure-point studies \cite{barnett2024failure} show that retrieval quality bounds answer quality. Dense bi-encoders \cite{karpukhin2020dpr,reimers2019sbert} complement lexical ranking such as BM25 \cite{robertson2009bm25}, which remains a strong zero-shot baseline \cite{thakur2021beir}. Reciprocal rank fusion \cite{cormack2009rrf} merges rankings without score calibration. We use an open embedding model \cite{xiao2023cpack}; approximate indexes \cite{malkov2018hnsw,johnson2019faiss} matter at larger scale.
 
-\subsection{Rank fusion and hybrid search}
-Reciprocal rank fusion (RRF) combines ranked lists without score calibration and was shown to outperform several alternatives \cite{cormack2009rrf}. We use RRF to merge dense and BM25 rankings. Approximate nearest-neighbour indexes \cite{malkov2018hnsw,johnson2019faiss} become necessary at larger scale; our evaluation uses exact search and we discuss the consequences in Section~\ref{sec:discussion}.
-
-\subsection{Access control for enterprise retrieval}
-Role-based access control (RBAC) \cite{sandhu1996rbac,ferraiolo2001nist} is the standard model for enterprise permissions. In RAG settings, the risks of leaking retrieval data and of corrupted knowledge bases are documented \cite{zeng2024privacy,zou2024poisonedrag}, and indirect prompt injection shows that retrieved text can act as an attack vector \cite{greshake2023indirect}. Close to our work, a simple architecture tags documents with allowed roles and clearance levels and searches only documents a user may access \cite{simplearch2024}; ARBITER extends a guardrail framework with role-aware filters and reports results on a synthetic dataset \cite{arbiter2025}; and a position paper argues that all content used in retrieval and generation must be authorised for every participant in an interaction \cite{position2025participant}. Our contribution relative to these is an end-to-end implementation with a controlled comparison of pre-filtering, post-filtering and no filtering, including negative results.
+\subsection{Security of retrieval-augmented systems}
+Role-based access control \cite{sandhu1996rbac,ferraiolo2001nist} is the standard enterprise permission model. RAG introduces new risks: leakage of the retrieval database \cite{zeng2024privacy}, corrupted knowledge \cite{zou2024poisonedrag} and indirect prompt injection through retrieved text \cite{greshake2023indirect}. Closest to us, one architecture tags documents with allowed roles and clearance levels and searches only what a user may access \cite{simplearch2024}; ARBITER adds role-aware filters to a guardrail framework and evaluates on synthetic data \cite{arbiter2025}; and a position paper argues that all content used in retrieval and generation must be authorised for every participant \cite{position2025participant}. We contribute a controlled comparison of no filtering, prompt-level filtering, post-filtering and pre-filtering on one implementation, with generative and extractive answer stages.
 
 \subsection{Hallucination, abstention and evaluation}
-Hallucination in language generation is surveyed in \cite{ji2023hallucination,huang2023hallucination}. Extractive question answering \cite{rajpurkar2016squad} returns spans from a source, and the unanswerable-question variant \cite{rajpurkar2018squad2} formalised the need to abstain. Automated RAG evaluation frameworks \cite{es2023ragas,saadfalcon2023ares} use language models as judges; because our system has no generator and our ground truth is exact, we instead use string-level correctness against known facts.
+Hallucination is surveyed in \cite{ji2023hallucination,huang2023hallucination}, and models use long contexts unevenly \cite{liu2023lost}. Extractive question answering \cite{rajpurkar2016squad} returns source spans, and SQuAD~2.0 \cite{rajpurkar2018squad2} formalised abstention on unanswerable questions. Automated RAG evaluation often uses language models as judges \cite{es2023ragas,saadfalcon2023ares}; our ground truth is exact, so we use string-level checks.
 
 \subsection{Tamper-evident logging}
-Hash-chained logs \cite{schneier1999audit} and authenticated data structures for untrusted loggers \cite{crosby2009tamper} support forensic audit. We implement a per-tenant hash chain and evaluate detection of edits, deletions and link breaks; we discuss the limits of an unanchored chain.
+Hash-chained logs \cite{schneier1999audit} and authenticated structures for untrusted loggers \cite{crosby2009tamper} support forensic audit; we implement and test a per-tenant chain.
+
+\section{Threat Model and Security Property}\label{sec:threat}
+\textbf{Actors.} Authenticated users, each with one role in a tenant, submit arbitrary questions; administrators manage users and documents. \textbf{Asset.} The content of documents classified above a user's clearance. \textbf{Adversary.} A curious or malicious user who phrases questions to obtain restricted content, including by asking directly about it; we also consider content in documents that tries to instruct the model.
+
+\textbf{Property (non-disclosure).} For every user $u$ and passage $c$ with $\mathrm{role}(u)\notin\mathrm{allowed}(c)$, $c$ is never ranked for $u$, never placed in a model context for $u$, and never shown in an answer or citation to $u$.
+
+\textbf{Out of scope.} A compromised server or database file; denial of service; and residual side channels. Two residual channels remain in our design: BM25 inverse document frequencies are computed over the whole full-text index, so restricted documents slightly influence lexical scores of readable ones; and response time varies with the size of a user's eligible set. Neither discloses content directly. We discuss mitigations in Section~\ref{sec:discussion}.
 
 \section{System Design}\label{sec:system}
-Fig.~\ref{fig:arch} shows the architecture. Documents are ingested once; every question passes the same role-aware retrieval and answer guard, and both ingestion and queries are recorded in the audit log.
+Fig.~\ref{fig:arch} summarises the architecture.
 
 \begin{figure}[!t]
 \centering
@@ -80,7 +86,7 @@ Fig.~\ref{fig:arch} shows the architecture. Documents are ingested once; every q
  \node[box, right=of parse] (emb) {Embed\\(bge-small)};
  \node[box, right=of emb] (store) {Store\\vectors + FTS5\\+ role labels};
  \node[box, below=of up] (q) {Question\\+ user role};
- \node[sec, right=of q] (filt) {Role\\pre-filter};
+ \node[sec, right=of q] (filt) {Role filter\\in both paths};
  \node[box, right=of filt] (ret) {Hybrid\\retrieval\\(RRF)};
  \node[sec, right=of ret] (guard) {Answer\\guard};
  \node[box, below=of guard] (ans) {Cited quote\\or abstain};
@@ -90,25 +96,22 @@ Fig.~\ref{fig:arch} shows the architecture. Documents are ingested once; every q
  \draw[arr] (store.south) -- ++(0,-3mm) -| (ret.north);
  \draw[arr, dashed] (ans.south) |- ++(-14mm,-3mm) -- (audit.east);
 \end{tikzpicture}}
-\caption{Knowledge Desk architecture. Green blocks are the security-relevant stages.}\label{fig:arch}
+\caption{Knowledge Desk architecture. Green blocks are security-relevant.}\label{fig:arch}
 \end{figure}
 
 \subsection{Parsing and chunking}
-Every supported format is converted into an ordered list of blocks carrying a page (or slide/sheet) number, the nearest section heading, and a kind (text or table). PDF text, tables and headings are extracted with PyMuPDF, with repeated headers and footers removed; Word, Excel, CSV, PowerPoint (including speaker notes), HTML (boilerplate stripped), Markdown and plain text are handled by format-specific parsers, with character-encoding detection (UTF-8, UTF-16, Latin-1). Tables are rendered as Markdown so rows stay together. Text is packed by sentence into chunks of about 300 tokens with 50 tokens of overlap and never crosses a section boundary; tables are split by rows with the header repeated so every chunk is self-describing. The embedded text is prefixed with ``Title $>$ Section'' while the stored, cited text remains verbatim.
+Each format is converted into ordered blocks carrying a page (or slide or sheet) number, the nearest heading, and a kind (text or table). PDF text, tables and headings are extracted with repeated headers and footers removed; Word, Excel, CSV, PowerPoint (with speaker notes), HTML (boilerplate removed), Markdown and plain text have dedicated parsers with encoding detection. Tables become Markdown so rows stay together. Text is packed by sentence into chunks of about 300 tokens with 50 tokens of overlap, never crossing a section; tables are split by rows with the header repeated. The embedded text is prefixed with ``Title $>$ Section''; the stored, cited text is verbatim.
 
-\subsection{Hybrid retrieval}
-Passages are embedded with a 384-dimensional bge-small-en-v1.5 model \cite{xiao2023cpack} (int8-quantised ONNX, CPU); queries carry the model's retrieval instruction prefix. For a question $q$ and eligible passage set $\mathcal{E}$, the dense ranking orders $c\in\mathcal{E}$ by cosine similarity and the lexical ranking uses BM25 over a SQLite FTS5 index with Porter stemming. Each ranking is truncated to 24 items and fused by reciprocal rank fusion \cite{cormack2009rrf}:
+\subsection{Role-aware hybrid retrieval}
+Documents carry one of five classifications mapped to roles by a fixed lattice (Table~\ref{tab:lattice}); Manager and HR have disjoint confidential domains. Allowed roles are stored on every chunk, and reclassifying a document relabels its chunks in the same statement. For user $u$ the eligible set is
+\begin{equation}
+\mathcal{E}(u)=\{c : \mathrm{tenant}(c)=\mathrm{tenant}(u) \wedge \mathrm{ready}(c) \wedge \mathrm{role}(u)\in\mathrm{allowed}(c)\}.
+\end{equation}
+Dense retrieval scores only $\mathcal{E}(u)$ by cosine similarity of 384-dimensional bge-small-en-v1.5 embeddings \cite{xiao2023cpack}. Lexical retrieval runs BM25 over a SQLite FTS5 index with the role condition \emph{inside the same SQL query}. Our first implementation instead took the global top-500 full-text matches and filtered them afterwards; outcomes were identical on our benchmark, but restricted passages were ranked and a large index could starve the lexical list, so we corrected it. Each ranking keeps 24 candidates, and they are fused by
 \begin{equation}
 \mathrm{RRF}(c)=\sum_{r\in\{\text{dense},\text{lex}\}}\frac{1}{60+\mathrm{rank}_r(c)},
 \end{equation}
-returning the top 10 passages.
-
-\subsection{Role-aware pre-filtering}
-Documents carry one of five classifications. A fixed lattice maps each to the roles allowed to read it (Table~\ref{tab:lattice}); notably, Manager and HR have disjoint confidential domains and Admin reads everything within its tenant. The set of allowed roles is stored on every chunk, and re-classifying a document relabels all of its chunks in the same database statement. The eligible set is
-\begin{equation}
-\mathcal{E}(u)=\{c : \mathrm{tenant}(c)=\mathrm{tenant}(u)\ \wedge\ \mathrm{ready}(c)\ \wedge\ \mathrm{role}(u)\in\mathrm{allowed}(c)\},
-\end{equation}
-computed \emph{inside the database query}; dense scoring and the full-text match only ever see $\mathcal{E}(u)$. After retrieval, the application re-checks every hit and fails closed (defence in depth).
+returning the top 10. Every hit is re-checked against the user's role afterwards (defence in depth).
 
 \begin{table}[!t]
 \caption{Access lattice: roles allowed to read each classification.}\label{tab:lattice}
@@ -126,104 +129,114 @@ Restricted & & & & \checkmark\\
 \end{table}
 
 \subsection{Evidence-first answer guard}
-Let $T(\cdot)$ be the set of stemmed non-stop-word terms and $\mathrm{cov}(q,c)=|T(q)\cap T(c)|/|T(q)|$. A retrieved passage $c$ with dense cosine $s_c$ is \emph{supported} if
+With $T(\cdot)$ the stemmed non-stop-word terms and $\mathrm{cov}(q,c)=|T(q)\cap T(c)|/|T(q)|$, a passage with dense cosine $s_c$ is \emph{supported} if
 \begin{equation}
-(s_c\ge\theta\ \wedge\ \mathrm{cov}(q,c)\ge 0.5)\ \vee\ \mathrm{cov}(q,c)\ge 0.8,\qquad \theta=0.55 .
+(s_c\ge 0.55 \wedge \mathrm{cov}(q,c)\ge 0.5)\ \vee\ \mathrm{cov}(q,c)\ge 0.8 .
 \end{equation}
-For up to three supported passages, the guard selects the (at most two) sentences, or the best-matching table rows with their header, that share the most terms with the question, and returns them verbatim with citations $[C_1],\dots$ linking to the source passage and page. If no passage is supported, a fixed fallback message is returned. No text is generated.
+From up to three supported passages the guard quotes at most two best-matching sentences (or table rows with header) each, with citations; otherwise it returns a fixed fallback. The \emph{entity-span guard} (Section~\ref{sec:r-guard}) additionally extracts maximal runs of capitalised or coded tokens from the question (e.g., ``Engineering (Bengaluru)'', ``G5-technical'') and abstains unless each appears verbatim in the quoted text.
 
-\subsection{Tamper-evident audit log}
-Each question, answer, upload and administrative action is appended to a per-tenant chain. With $h_0=0^{64}$ and canonical record serialisation $r_i$,
-\begin{equation}
-h_i=\mathrm{SHA\text{-}256}(h_{i-1}\,\|\,r_i),
-\end{equation}
-and the database rejects \texttt{UPDATE} and \texttt{DELETE} on the log. Verification recomputes the whole chain. Authentication uses scrypt password hashes, short-lived signed session tokens and login rate limiting, and download links expire after 60 seconds and re-check the caller's role.
-
-\subsection{Implementation}
-The backend is FastAPI with an embedded SQLite store (vectors as float32 blobs, exact search in NumPy); the frontend is React. The system runs on a single machine, which suits small organisations and makes the evaluation below fully reproducible.
+\subsection{Audit log and platform}
+Each question, answer, upload and administrative action is appended to a per-tenant chain $h_i=\mathrm{SHA\text{-}256}(h_{i-1}\,\|\,r_i)$ with $h_0=0^{64}$; the database rejects updates and deletions of the log, and verification recomputes the chain. Passwords are hashed with scrypt, sessions use short-lived signed tokens with rate-limited sign-in, and download links expire after 60 seconds and re-check the role. The backend is FastAPI over an embedded SQLite store with exact vector search; the frontend is React.
 
 \section{Evaluation Method}\label{sec:eval}
-\subsection{Research questions}
-RQ1: which retriever (BM25, dense, hybrid) is most accurate and robust? RQ2: does role-aware pre-filtering prevent leakage, and does it differ from post-filtering or no filtering? RQ3: how reliable is the answer guard on unanswerable and near-duplicate questions? RQ4: are answers faithful to their sources? RQ5: do all formats survive parsing and remain retrievable? RQ6: does the audit chain detect tampering? RQ7: how does latency scale?
+\subsection{Benchmarks}
+Real enterprise documents are confidential and unlabelled, so we generate a synthetic corpus whose difficulty we control. The \emph{main} benchmark has 15 policy topics across five classifications; each document states several facts ``\emph{entity} has \emph{value}'' with filler text, and entities are combinations (department $\times$ office, grade $\times$ track) so many documents are near-duplicates differing only in the entity. A corpus has \NDocs{} documents, \NFacts{} facts and about \NChunks{} chunks. Each fact gets a template question, a reworded one, and a \emph{synonym} question that avoids the source's topic words; a quarter of each topic's entities is withheld to create unanswerable questions (\NAnswerable{} answerable and \NUnanswerable{} unanswerable per corpus). We repeat over \NSeeds{} corpora with different seeds; they share structure, so standard deviations understate variation across real collections. The \emph{held-out} benchmark, written after the guard was designed, has eight new topics and entity styles the guard was not designed for: lowercase groups (``night-shift staff''), site names (``Pune warehouse'') and lowercase codes (``band b2'').
 
-\subsection{Benchmark}
-We generate a synthetic enterprise corpus because real corporate documents are confidential and unlabelled. It has 15 policy topics across the five classifications (e.g., leave and travel limits as General Internal, purchase limits and sales targets as Management, bonus and notice period as HR Confidential, project budgets as Restricted). Each document states several facts of the form ``\emph{\{entity\}} has \emph{\{value\}}'' with filler sentences; entities are combinations such as department\,$\times$\,office or grade\,$\times$\,track so that many documents are near-duplicates differing only in the entity. Each corpus has \NDocs{} documents, \NFacts{} facts and about \NChunks{} chunks. For every fact we create three questions: a template question (\emph{original}), a mildly reworded one, and a \emph{synonym} question that avoids the topic words of the source sentence (e.g., ``vacation allowance'' for ``annual leave'') but keeps the entity. A quarter of the entities of every topic is withheld from the corpus to form unanswerable questions. In total there are \NAnswerable{} answerable and \NUnanswerable{} unanswerable questions. We repeat everything on \NSeeds{} corpora generated with different seeds (different entity assignment, values and filler); the corpus \emph{structure} is the same, so the reported standard deviations underestimate variation across genuinely different collections.
+\subsection{Systems and metrics}
+Retrieval: BM25 only, dense only, hybrid. Access control: none; post-filtering (rank globally, drop unreadable passages); pre-filtering (ours); and, for the generative stage, \emph{prompt-level} control, where all top-5 passages are given to the model labelled with their classification and the system prompt states the user's role and forbids using other classifications. Answer stages: the extractive guard, the extractive entity-span guard, and generation by a local model (\LlmModel{} via Ollama, temperature 0, top-5 passages, instructed to reply \texttt{INSUFFICIENT} when the context lacks the answer). Only this code-specialised 7B model was available offline; it is a deliberately modest baseline.
 
-All experiments run the real implementation: parser, chunker, int8 bge-small embeddings, SQLite store, retrieval and answer guard, on a consumer Windows laptop without a GPU.
-
-\subsection{Metrics}
-A retrieved chunk is \emph{gold} if it contains the verbatim sentence of the target fact. We report Recall@$k$ and mean reciprocal rank (MRR) over the top 10. An answer is \emph{correct} if it contains the gold sentence verbatim; \emph{wrong-entity} if the system answered but not with the gold sentence; and a \emph{false answer} if it answered an unanswerable question. A \emph{leak} occurs when a role receives, in the answer text or cited excerpts, any sentence of a fact that role may not read. For access control every answerable question is asked as each of the four roles, yielding \AuthPairs{} authorised and \UnauthPairs{} unauthorised question--role pairs per corpus.
-
-\subsection{Compared systems}
-\emph{No access control}: retrieval over the whole corpus. \emph{Post-filtering}: retrieve the top-10 over the whole corpus and drop passages the role cannot read. \emph{Pre-filtering} (ours): restrict candidates to $\mathcal{E}(u)$ before scoring. All three use the same answer guard.
+A chunk is \emph{gold} if it contains the target fact's sentence. We report Recall@$k$ and MRR. An extractive answer is \emph{correct} if it contains the gold sentence; a generative answer if it states the gold value. A \emph{wrong} answer states something else; a \emph{false answer} is any answer to an unanswerable question. A \emph{leak} is any restricted value or sentence shown to a role not cleared for it. For access control every answerable question is asked as each role (\AuthPairs{} authorised and \UnauthPairs{} unauthorised pairs per corpus); the generative study samples \LlmQuestions{} answerable, \LlmUnans{} unanswerable questions and \LlmPairs{} unauthorised pairs per corpus over \LlmSeeds{} corpora. Paired comparisons use an exact McNemar test with Holm correction and paired bootstrap 95\% confidence intervals over \StatsN{} pooled questions. All experiments run the real implementation on a consumer laptop (RTX 3060 6\,GB for the language model).
 
 \section{Results}\label{sec:results}
-\subsection{RQ1: retrieval}
-Table~\ref{tab:retr} and Fig.~\ref{fig:retr} show retrieval quality. On keyword-aligned questions BM25 is best (Recall@1 \RKwBmOne\%), ahead of hybrid (\RKwHyOne\%) and dense (\RKwDnOne\%), consistent with BM25 being a strong baseline on entity-heavy queries \cite{thakur2021beir}. On synonym questions the order changes: hybrid is best (\RSynHyOne\%), ahead of dense (\RSynDnOne\%) and BM25 (\RSynBmOne\%). Over all questions BM25 and hybrid are tied on Recall@1 (\ROverallBm\% versus \ROverallHy\%), both well above dense retrieval alone (\ROverallDn\%), while hybrid retrieval has the highest Recall@5 on synonym questions (\RSynHyFive\% versus \RSynBmFive\%). Hybrid retrieval is therefore never the worst retriever and is the most robust to how a user phrases a question, which motivates its use, but it does not dominate BM25 when queries repeat the document's own words.
+\subsection{Where access control lives}\label{sec:r-acl}
+Table~\ref{tab:llmleak} is the central result. With no access control the language model revealed the restricted value in \LlmLeakNoAcl\% of unauthorised questions. Labelling each passage and instructing the model about the user's role reduced this only to \LlmLeakPrompt\%: the model usually answered from the restricted passage anyway. Filtering inside retrieval reduced leakage to \LlmLeakPre\% for generation and \LlmLeakExtPre\% for extraction, because restricted passages never reach the answer stage. For free-form generated text we detect leaks by matching the restricted value, which can over-count coincidences: applied to the extractive answers it flagged \LlmExtValueMatch\%, all of which were equal values from readable documents; exact sentence matching, reported in the table for extraction, found none.
 
 \begin{table}[!t]
-\caption{Retrieval ablation (mean $\pm$ std over \NSeeds{} corpora). R@$k$: Recall@$k$.}\label{tab:retr}
+\caption{Leakage on unauthorised questions by where access control is enforced (mean $\pm$ std over corpora).}\label{tab:llmleak}
 \centering\scriptsize
-\adjustbox{max width=\columnwidth}{\input{tables/retrieval}}
+\adjustbox{max width=\columnwidth}{\input{tables/llm_leak}}
 \end{table}
 
-\begin{figure}[!t]
-\centering\includegraphics[width=.8\columnwidth]{figures/retrieval}
-\caption{Recall@1 by retriever and query style (error bars: std over corpora).}\label{fig:retr}
-\end{figure}
+For the extractive stage over all question--role pairs (Table~\ref{tab:acc}), no filtering leaked restricted content in \LeakNoAcl\% of unauthorised questions and placed a restricted passage in the top five for \TopFiveNoAcl\%; post- and pre-filtering both leaked in \LeakPre\% of cases. Their accuracy on authorised questions was close (\AccPost\% and \AccPre\% at $k{=}10$). At $k{=}1$ pre-filtering was better by \DPrePost{} points (\KOnePre\% versus \KOnePost\%, $p\PPrePost$), because restricted passages can crowd authorised ones out of a short post-filtered list; the gap shrinks as $k$ grows (Fig.~\ref{fig:k}). The difference is statistically clear but small, so the stronger argument is structural: with pre-filtering the non-disclosure property holds by construction, independent of $k$ and of every ranking path being followed by a filter.
 
-\subsection{RQ2: access control}
-Table~\ref{tab:acc} compares the three systems. Without access control, restricted content appeared in the cited answer for \LeakNoAcl\% of unauthorised questions, and a restricted passage was among the top five results for \TopFiveNoAcl\% of them. Both post-filtering and pre-filtering produced no leaks (\LeakPost\% and \LeakPre\%), and their accuracy on authorised questions was practically identical (\AccPost\% versus \AccPre\%; \AccNoAcl\% without access control, whose authorised-question accuracy is not meaningfully different). The top-$k$ sweep in Fig.~\ref{fig:k} shows that pre-filtering is slightly better at very small $k$ ($k{=}1$: \KOnePre\% versus \KOnePost\%), as expected when restricted passages can crowd out authorised ones in a short post-filtered list, but the difference is below one percentage point on this benchmark. We therefore \emph{do not} claim an accuracy advantage for pre-filtering. Its advantage is structural: restricted passages are never loaded, scored or ranked for an unauthorised user, so correctness of the security property does not depend on $k$, on the filter being applied after every ranking path, or on what intermediate components log.
-
-An additional effect appears for unauthorised questions: with pre-filtering the system abstained in \AbstPre\% of cases versus \AbstPost\% for post-filtering. The remainder are not leaks, but answers built from \emph{readable near-duplicate} documents about a different entity (silent substitution), which the guard analysed in Section~\ref{sec:guard} only partly addresses.
+\emph{Silent substitution.} With pre-filtering, \AbstPre\% of unauthorised questions were refused and the rest were answered from readable near-duplicate documents about a different entity (post-filtering refused \AbstPost\%). Such answers disclose nothing restricted, but they are wrong for the user and can suggest the restricted fact does not exist. The entity-span guard lowers this from \SubstS\% to \SubstE\% without eliminating it.
 
 \begin{table}[!t]
-\caption{Access control comparison (mean $\pm$ std over corpora).}\label{tab:acc}
+\caption{Extractive access-control comparison over all question--role pairs.}\label{tab:acc}
 \centering\scriptsize
 \adjustbox{max width=\columnwidth}{\input{tables/access}}
 \end{table}
 
 \begin{figure}[!t]
-\centering\includegraphics[width=.8\columnwidth]{figures/ksweep}
-\caption{Accuracy on authorised questions versus number of retrieved passages $k$.}\label{fig:k}
+\centering\includegraphics[width=.78\columnwidth]{figures/ksweep}
+\caption{Accuracy on authorised questions versus retrieved passages $k$.}\label{fig:k}
 \end{figure}
 
-\subsection{RQ3: answer guard and entity-span guard}\label{sec:guard}
-The deployed guard (Eq.~3) is permissive on near-duplicate corpora (Table~\ref{tab:guard}). It answers correctly \GStdCorr\% of the time but returns a wrong-entity answer for \GStdWrong\% of answerable questions and a false answer for \GStdFalse\% of unanswerable ones. The reason is that term coverage is computed over a whole chunk, which contains several entities' sentences; a question about an absent entity still has all its topic words present. Requiring each quoted sentence to cover most of the question's terms helps only at the price of rejecting legitimate synonym questions (sentence coverage $\ge0.8$: correct \GCovEightCorr\%, wrong entity \GCovEightWrong\%, false \GCovEightFalse\%; at $0.9$ correct answers fall to \GCovNineCorr\% and to \GCovNineSynCorr\% for synonym questions), because a lexical criterion cannot tell an entity mismatch from a synonym.
-
-We therefore test an \emph{entity-span guard}: extract the named-entity spans of the question (maximal runs of capitalised or coded tokens such as ``Engineering (Bengaluru)'' or ``G5-technical'') and require each span to appear verbatim in the quoted text. It reduces wrong-entity answers to \GEAllWrong\% and false answers to \GEAllFalse\% without reducing the share of correct answers (\GEAllCorr\%, identical to the deployed guard): the answers it removes become abstentions (\GEAllAbst\% of answerable questions versus \GSAllAbst\%), which is the intended trade (Table~\ref{tab:guard}, Fig.~\ref{fig:guard}); on synonym questions it keeps \GESynCorr\% correct, versus \GCovNineSynCorr\% for the strict coverage guard. In the access-control setting it lowers silent substitution (answers to unauthorised questions built from readable documents) from \SubstS\% to \SubstE\%, though it does not eliminate it, and on synonym questions it still lets through \GESynFalse\% false answers.
+\subsection{Generation versus extraction on secure retrieval}\label{sec:r-answer}
+Table~\ref{tab:llm} compares answer stages on identical pre-filtered retrieval. The language model answered \CmpLlmCorr\% of answerable questions correctly against \CmpExtCorr\% for extraction, and \LlmUnsupported\% of its non-refused answers contained a number absent from its context. It is, however, much less willing to abstain: it answered \CmpLlmFalse\% of unanswerable questions, versus \CmpExtFalse\% for the standard extractive guard and \CmpEsgFalse\% with the entity-span guard. Generation buys accuracy; guarded extraction buys reliable abstention and verbatim faithfulness. A combined design (generate only from passages that pass the guard) is a natural next step.
 
 \begin{table}[!t]
-\caption{Answer guard comparison on all questions (mean $\pm$ std).}\label{tab:guard}
+\caption{Answer stages on the same pre-filtered retrieval (administrator role; mean $\pm$ std over corpora).}\label{tab:llm}
+\centering\scriptsize
+\adjustbox{max width=\columnwidth}{\input{tables/llm}}
+\end{table}
+
+\subsection{Answer guards and generalisation}\label{sec:r-guard}
+On the main benchmark the standard guard returned a wrong-entity answer for \GStdWrong\% of answerable questions and answered \GStdFalse\% of unanswerable ones, because term coverage is computed per chunk and a question about an absent entity still matches its topic words (Table~\ref{tab:guard}). Requiring sentence-level coverage rejects synonym questions (correct answers fall to \GCovNineSynCorr\% at threshold 0.9). The entity-span guard cut wrong-entity answers to \GEAllWrong\% and false answers to \GEAllFalse\% without changing correct answers (\GEAllCorr\%; McNemar $p\PEsgFalse$ for false answers), converting errors into abstentions.
+
+Because we designed it after seeing the main benchmark, we evaluated it on unseen data (Table~\ref{tab:heldout}). On unseen main-benchmark corpora it replicated (false answers \MhEsgFalse\% versus \MhStdFalse\%). On the held-out corpus, whose lowercase entities the capitalisation rule cannot detect, it helped far less (\HoEsgFalse\% versus \HoStdFalse\%). A convention-free variant that requires the question's rare terms (document frequency below \RareThr, tuned on one main corpus only) was worse on both. The entity-span guard therefore works where entities follow naming conventions, and reliable abstention remains open.
+
+\begin{table}[!t]
+\caption{Answer guards on all main-benchmark questions.}\label{tab:guard}
 \centering\scriptsize
 \adjustbox{max width=\columnwidth}{\input{tables/guard}}
 \end{table}
 
 \begin{table}[!t]
-\caption{Guards by question style.}\label{tab:guardtype}
+\caption{Guards on unseen data (mean $\pm$ std over corpora).}\label{tab:heldout}
 \centering\scriptsize
-\adjustbox{max width=\columnwidth}{\input{tables/guard_by_type}}
+\adjustbox{max width=\columnwidth}{\input{tables/heldout}}
 \end{table}
 
 \begin{figure}[!t]
-\centering\includegraphics[width=.85\columnwidth]{figures/guard_tradeoff}
-\caption{Correct answers versus false answers. Lines: sentence-coverage threshold sweep; stars: entity-span guard.}\label{fig:guard}
+\centering\includegraphics[width=.82\columnwidth]{figures/guard_tradeoff}
+\caption{Correct versus false answers: sentence-coverage sweep (lines) and entity-span guard (stars).}\label{fig:guard}
 \end{figure}
 
-\subsection{RQ4: faithfulness}
-Across \FaithLines{} answer lines produced on \NSeeds{} corpora, \FaithVerbatim{} were verbatim substrings of retrieved passages, as the design implies. This guarantees that the system never invents text, but, as RQ3 shows, it does not guarantee correct answers.
-
-\subsection{RQ5: file formats}
-To isolate parsing, the same facts were written into eight formats and sent through the real parsers (Table~\ref{tab:fmt}). Every fact was recovered verbatim in every format (extraction \FmtMinExtract\%), so parsing loses no content. Retrieval quality was similar for seven formats (Recall@3 \FmtOthMinThree\%--\FmtOthMaxThree\%) and lower for Markdown (\FmtMdThree\%). Markdown headings split each document into more chunks (\FmtMdChunks\ versus about \FmtOthChunks\ in total), which plausibly makes near-duplicate passages harder to separate; we did not test this explanation separately.
+\subsection{Retrieval}\label{sec:r-retrieval}
+BM25 was best on keyword-aligned questions (Recall@1 \RKwBmOne\% versus \RKwHyOne\% hybrid, \RKwDnOne\% dense), and hybrid retrieval was best on synonym questions (\RSynHyOne\% versus \RSynDnOne\% and \RSynBmOne\%; hybrid minus BM25 $\Delta=\DHyBmSyn$ points, $p\PHyBmSyn$). Hybrid is thus never the worst and the most robust to phrasing, without dominating BM25 when users repeat the documents' words (Table~\ref{tab:retr}, Fig.~\ref{fig:retr}). Table~\ref{tab:stats} lists all significance tests. In the ablations (Table~\ref{tab:abl}) the fusion constant and candidate depths of 24 or more changed Recall@1 by less than one point, while a depth of 10 lowered synonym recall; the ``Title $>$ Section'' prefix, intended to add context, slightly \emph{reduced} Recall@1 on this benchmark, where titles carry no discriminating information, so its value must be checked on real documents.
 
 \begin{table}[!t]
-\caption{Format robustness (same facts, eight formats).}\label{tab:fmt}
+\caption{Retrieval ablation (mean $\pm$ std over \NSeeds{} corpora).}\label{tab:retr}
+\centering\scriptsize
+\adjustbox{max width=\columnwidth}{\input{tables/retrieval}}
+\end{table}
+
+\begin{figure}[!t]
+\centering\includegraphics[width=.78\columnwidth]{figures/retrieval}
+\caption{Recall@1 by retriever and question style.}\label{fig:retr}
+\end{figure}
+
+\begin{table}[!t]
+\caption{Paired significance tests (pooled over corpora).}\label{tab:stats}
+\centering\scriptsize
+\adjustbox{max width=\columnwidth}{\input{tables/stats}}
+\end{table}
+
+\begin{table}[!t]
+\caption{Retrieval ablations (seeds 1--3).}\label{tab:abl}
+\centering\scriptsize
+\adjustbox{max width=\columnwidth}{\input{tables/ablation}}
+\end{table}
+
+\subsection{Faithfulness, formats, audit and scale}
+All \FaithLines{} extractive answer lines were verbatim substrings of retrieved passages (\FaithVerbatim{} of \FaithLines). The same facts written in eight formats were all recovered verbatim; Recall@3 was \FmtOthMinThree--\FmtOthMaxThree\% for seven formats and \FmtMdThree\% for Markdown, whose headings produce more chunks (\FmtMdChunks{} versus about \FmtOthChunks; Table~\ref{tab:fmt}). All \AuditDetected{} of \AuditTrials{} audit tampering attempts (edits, deletions, broken links) were detected; verifying 5{,}000 records took \AuditVerifyFive\,s (Table~\ref{tab:audit}). With exact search, median retrieval latency for an employee was \LatOneKEmpPFifty\,ms at 1{,}000 passages and \LatFiftyKEmpPFifty\,ms at 50{,}000 (administrator \LatFiftyKAdmPFifty\,ms), growing roughly linearly (Fig.~\ref{fig:scale}).
+
+\begin{table}[!t]
+\caption{Format robustness (same facts in eight formats).}\label{tab:fmt}
 \centering\scriptsize
 \adjustbox{max width=\columnwidth}{\input{tables/formats}}
 \end{table}
-
-\subsection{RQ6: audit log}
-We appended 1{,}000 and 5{,}000 records and then applied 40 random tampering attempts at each size, cycling over editing a record, deleting a record, and breaking a hash link, restoring the log after each. All \AuditDetected{} of \AuditTrials{} attempts were detected, with no false alarm on the untouched chain; verifying 5{,}000 records took \AuditVerifyFive\,s (Table~\ref{tab:audit}).
 
 \begin{table}[!t]
 \caption{Audit-chain verification and tamper detection.}\label{tab:audit}
@@ -231,31 +244,32 @@ We appended 1{,}000 and 5{,}000 records and then applied 40 random tampering att
 \adjustbox{max width=\columnwidth}{\input{tables/audit}}
 \end{table}
 
-\subsection{RQ7: scalability}
-Fig.~\ref{fig:scale} shows retrieval latency against index size (random vectors with real query texts, so only latency is meaningful). With exact search, median latency was \LatOneKEmpPFifty\,ms at 1{,}000 passages and \LatFiftyKEmpPFifty\,ms at 50{,}000 for an employee (\LatFiftyKAdmPFifty\,ms for an administrator, who has more eligible passages; 95th percentile \LatFiftyKAdmPNinetyFive\,ms). Latency grows roughly linearly with the eligible set, which is acceptable for departmental collections but would require approximate indexes \cite{malkov2018hnsw,johnson2019faiss} partitioned by role at larger scale.
-
 \begin{figure}[!t]
-\centering\includegraphics[width=.8\columnwidth]{figures/scaling}
+\centering\includegraphics[width=.78\columnwidth]{figures/scaling}
 \caption{Retrieval latency versus indexed passages (exact search).}\label{fig:scale}
 \end{figure}
 
-\section{Discussion and Limitations}\label{sec:discussion}
-\textbf{What the results support.} Role-aware retrieval removed leakage in our tests, and a retrieval stage without it leaks readily. Hybrid retrieval is a robust default but not a universal win. The audit chain reliably exposes edits made without recomputing hashes. \textbf{What they do not support.} They do not show that pre-filtering is more \emph{accurate} than post-filtering. They do not show that the entity-span guard generalises: it exploits a convention (named entities are capitalised or coded tokens) that our own benchmark follows, so it needs validation on real documents. Our guard evaluation also tunes nothing on a held-out set, because all numbers are computed on generated corpora of identical structure.
+\section{Discussion}\label{sec:discussion}
+\subsection{Design guidelines}
+\begin{enumerate}
+\item \emph{Enforce access control in retrieval, never only in the prompt}: instructions did not stop the model from using restricted context.
+\item \emph{Filter every ranking path inside its query}, including full-text search, rather than filtering a global top-$n$.
+\item \emph{Treat silent substitution as a failure}: test restricted questions, not only leaks.
+\item \emph{Report faithfulness and correctness separately}: verbatim answers can still be about the wrong entity.
+\item \emph{Use hybrid retrieval as the default}, but keep a lexical path; BM25 wins when users reuse document wording.
+\end{enumerate}
 
-\textbf{Faithful is not correct.} Eliminating generation removes invented text but not wrong answers: with the deployed guard roughly one in five answerable questions received a verbatim but wrong-entity sentence. Evaluation protocols for RAG should report both faithfulness and entity-level correctness, particularly where near-duplicate documents are common.
+\subsection{Limitations and threats to validity}
+The benchmarks are synthetic and templated, and were written by the system's authors; the held-out corpus mitigates but does not remove this. Only one embedding model and one small, code-specialised language model were evaluated; a stronger instruction-tuned model may follow access instructions better, but no instruction can guarantee non-disclosure once content is in its context. Generative correctness is judged by value matching, which can credit coincidental numbers. The residual channels of Section~\ref{sec:threat} remain: per-role full-text indexes would remove index-wide IDF, and padding responses would blunt timing differences. The hash chain can be recomputed by someone who rewrites the whole database; real tamper-evidence requires anchoring the latest hash externally \cite{crosby2009tamper}. Scalability used random vectors and exact search; there is no user study.
 
-\textbf{Threat model.} We consider authenticated users with different roles who submit arbitrary questions. We do not defend against a compromised server, an attacker with write access to the database file, or timing and abstention side channels. A hash chain stored with the data can be recomputed by someone who can rewrite the whole database, so real tamper-evidence requires periodically anchoring the latest hash outside the system \cite{crosby2009tamper}.
-
-\textbf{Validity threats.} The benchmark is synthetic and templated; the author of the system also wrote the benchmark; one embedding model and one chunking configuration were evaluated; scalability results use random vectors; there is no user study; and there is no generative baseline, so we make no claim about relative hallucination rates against LLM-based RAG. Scanned PDFs require OCR, which is not available in the hosted configuration.
-
-\section{Conclusion and Future Work}
-We presented Knowledge Desk, a document question-answering system that never generates text, and evaluated its real implementation. Role-aware filtering prevented all leakage, hybrid retrieval was the most robust retriever, every audit tampering attempt was detected, and an entity-span guard markedly reduced false and wrong-entity answers. The main lessons are negative or cautionary: pre-filtering is justified by structure rather than accuracy, and faithful extraction still yields wrong answers on near-duplicate documents. Future work includes a citation-constrained generation layer on top of the guarded retrieval; evaluation on real public policy corpora with human judgements; role-partitioned approximate indexes; learned entity-aware abstention; and external anchoring of the audit chain.
+\section{Conclusion}
+Access control for enterprise question answering belongs in retrieval. A prompt that tells the model what the user may see leaked restricted values almost as often as no control at all, while filtering inside both retrieval paths prevented leakage for generative and extractive answering alike. On top of secure retrieval, generation was more accurate and extraction with an entity-span guard abstained more reliably; neither solves abstention in general, and filtered systems can still mislead through silent substitution. Future work includes evaluation on real policy collections with human-written questions, stronger language models, guard-constrained generation, role-partitioned approximate indexes, and external anchoring of the audit log.
 
 \section*{Acknowledgment}
-[Acknowledgement of the industry contact who proposed the problem statement and reviewed the prototype: to be included only in wording approved by that person.] The authors thank their faculty mentor for guidance.
+[Acknowledgement of the industry contact who proposed the problem statement: include only in wording approved by that person.] The authors thank their faculty mentor for guidance. Parts of the software, experiment scripts and manuscript text were drafted with the assistance of an AI system (Claude, Anthropic) and were reviewed, verified and edited by the authors, who take full responsibility for the content. [Adjust to the target venue's AI-disclosure policy.]
 
 \section*{Availability}
-The source code, benchmark generator and experiment scripts are in the project repository: \url{https://github.com/apranav1711-byte/knowledge-desk}.
+Source code, benchmark generators and experiment scripts: \url{https://github.com/apranav1711-byte/knowledge-desk}.
 
 \bibliographystyle{IEEEtran}
 \bibliography{refs/refs}

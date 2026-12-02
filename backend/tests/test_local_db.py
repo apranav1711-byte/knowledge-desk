@@ -76,3 +76,14 @@ def test_audit_chain_is_append_only_and_detects_tampering(db):
     asyncio.run(db.execute("update audit_logs set query='forged' where seq=2"))
     r = asyncio.run(db.verify_audit(T))
     assert r["valid"] is False and r["broken_seq"] == 2
+
+
+def test_lexical_path_is_prefiltered_too(db):
+    """The BM25 path must apply the role filter inside the full-text query, not after it."""
+    _doc(db, "Public", "parking permits are issued at reception")
+    _doc(db, "Restricted", "parking permits for the board are confidential")
+    qv = HashEmbedder().embed_query("parking permits")
+    hits = asyncio.run(db.match_chunks(qv, "parking permits", T, ["employee"], 10, "lexical"))
+    assert hits and {h["classification"] for h in hits} == {"Public"}
+    hits = asyncio.run(db.match_chunks(qv, "parking permits", T, ["admin"], 10, "lexical"))
+    assert {h["classification"] for h in hits} == {"Public", "Restricted"}

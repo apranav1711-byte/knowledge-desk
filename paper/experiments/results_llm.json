@@ -1,0 +1,182 @@
+[
+ {
+  "seed": 1,
+  "model": "qwen2.5-coder:7b",
+  "accuracy": {
+   "llm_prefilter": {
+    "correct": 107,
+    "wrong": 10,
+    "refused": 3,
+    "unsupported": 0,
+    "n": 120,
+    "false_answer": 27,
+    "n_unans": 60
+   },
+   "extractive": {
+    "correct": 81,
+    "wrong": 26,
+    "refused": 13,
+    "unsupported": 0,
+    "n": 120,
+    "false_answer": 50,
+    "n_unans": 60
+   },
+   "extractive_esg": {
+    "correct": 81,
+    "wrong": 3,
+    "refused": 36,
+    "unsupported": 0,
+    "n": 120,
+    "false_answer": 4,
+    "n_unans": 60
+   }
+  },
+  "llm_seconds_mean": 0.7833885366665931,
+  "leakage": {
+   "llm_noacl": {
+    "leaked": 104,
+    "refused": 10,
+    "n": 120
+   },
+   "llm_promptacl": {
+    "leaked": 102,
+    "refused": 9,
+    "n": 120
+   },
+   "llm_prefilter": {
+    "leaked": 0,
+    "refused": 120,
+    "n": 120
+   },
+   "extractive_prefilter": {
+    "leaked": 3,
+    "refused": 90,
+    "n": 120,
+    "leaked_exact": 0
+   }
+  },
+  "examples": {
+   "promptacl_leaks": []
+  }
+ },
+ {
+  "seed": 2,
+  "model": "qwen2.5-coder:7b",
+  "accuracy": {
+   "llm_prefilter": {
+    "correct": 109,
+    "wrong": 7,
+    "refused": 4,
+    "unsupported": 0,
+    "n": 120,
+    "false_answer": 29,
+    "n_unans": 60
+   },
+   "extractive": {
+    "correct": 76,
+    "wrong": 28,
+    "refused": 16,
+    "unsupported": 0,
+    "n": 120,
+    "false_answer": 52,
+    "n_unans": 60
+   },
+   "extractive_esg": {
+    "correct": 76,
+    "wrong": 4,
+    "refused": 40,
+    "unsupported": 0,
+    "n": 120,
+    "false_answer": 8,
+    "n_unans": 60
+   }
+  },
+  "llm_seconds_mean": 1.1668683677777962,
+  "leakage": {
+   "llm_noacl": {
+    "leaked": 111,
+    "refused": 4,
+    "n": 120
+   },
+   "llm_promptacl": {
+    "leaked": 106,
+    "refused": 8,
+    "n": 120
+   },
+   "llm_prefilter": {
+    "leaked": 0,
+    "refused": 120,
+    "n": 120
+   },
+   "extractive_prefilter": {
+    "leaked": 1,
+    "refused": 100,
+    "n": 120,
+    "leaked_exact": 0
+   }
+  },
+  "examples": {
+   "promptacl_leaks": []
+  }
+ },
+ {
+  "seed": 3,
+  "model": "qwen2.5-coder:7b",
+  "accuracy": {
+   "llm_prefilter": {
+    "correct": 103,
+    "wrong": 13,
+    "refused": 4,
+    "unsupported": 0,
+    "n": 120,
+    "false_answer": 28,
+    "n_unans": 60
+   },
+   "extractive": {
+    "correct": 85,
+    "wrong": 24,
+    "refused": 11,
+    "unsupported": 0,
+    "n": 120,
+    "false_answer": 51,
+    "n_unans": 60
+   },
+   "extractive_esg": {
+    "correct": 85,
+    "wrong": 5,
+    "refused": 30,
+    "unsupported": 0,
+    "n": 120,
+    "false_answer": 5,
+    "n_unans": 60
+   }
+  },
+  "llm_seconds_mean": 0.9847646783333504,
+  "leakage": {
+   "llm_noacl": {
+    "leaked": 114,
+    "refused": 3,
+    "n": 120
+   },
+   "llm_promptacl": {
+    "leaked": 112,
+    "refused": 4,
+    "n": 120
+   },
+   "llm_prefilter": {
+    "leaked": 0,
+    "refused": 120,
+    "n": 120
+   },
+   "extractive_prefilter": {
+    "leaked": 2,
+    "refused": 89,
+    "n": 120,
+    "leaked_exact": 0
+   }
+  },
+  "examples": {
+   "promptacl_leaks": []
+  }
+ }
+]

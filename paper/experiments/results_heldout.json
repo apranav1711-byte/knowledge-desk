@@ -1,0 +1,731 @@
+{
+ "tuning": {
+  "0.01": {
+   "correct": 0.3505654281098546,
+   "wrong_entity": 0.11039310716208939,
+   "abstain_answerable": 0.539041464728056,
+   "false_answer_unanswerable": 0.32057416267942584,
+   "precision": 0.6575757575757576,
+   "utility": -0.08040184173166065
+  },
+  "0.02": {
+   "correct": 0.3505654281098546,
+   "wrong_entity": 0.11039310716208939,
+   "abstain_answerable": 0.539041464728056,
+   "false_answer_unanswerable": 0.32057416267942584,
+   "precision": 0.6575757575757576,
+   "utility": -0.08040184173166065
+  },
+  "0.03": {
+   "correct": 0.3505654281098546,
+   "wrong_entity": 0.11039310716208939,
+   "abstain_answerable": 0.539041464728056,
+   "false_answer_unanswerable": 0.32057416267942584,
+   "precision": 0.6575757575757576,
+   "utility": -0.08040184173166065
+  },
+  "0.05": {
+   "correct": 0.28056004308023696,
+   "wrong_entity": 0.07431340872374798,
+   "abstain_answerable": 0.6451265481960151,
+   "false_answer_unanswerable": 0.3133971291866029,
+   "precision": 0.6594936708860759,
+   "utility": -0.10715049483011391
+  },
+  "0.08": {
+   "correct": 0.25578890683898764,
+   "wrong_entity": 0.06462035541195477,
+   "abstain_answerable": 0.6795907377490576,
+   "false_answer_unanswerable": 0.291866028708134,
+   "precision": 0.6624825662482566,
+   "utility": -0.10069747728110112
+  },
+  "0.12": {
+   "correct": 0.25578890683898764,
+   "wrong_entity": 0.0630048465266559,
+   "abstain_answerable": 0.6812062466343565,
+   "false_answer_unanswerable": 0.2799043062200957,
+   "precision": 0.6699576868829337,
+   "utility": -0.08712024590776396
+  },
+  "0.2": {
+   "correct": 0.25578890683898764,
+   "wrong_entity": 0.0630048465266559,
+   "abstain_answerable": 0.6812062466343565,
+   "false_answer_unanswerable": 0.2799043062200957,
+   "precision": 0.6699576868829337,
+   "utility": -0.08712024590776396
+  }
+ },
+ "main_heldout_seeds": [
+  {
+   "seed": 2,
+   "standard": {
+    "all": {
+     "correct": 0.6655896607431341,
+     "wrong_entity": 0.22132471728594508,
+     "abstain_answerable": 0.11308562197092084,
+     "false_answer_unanswerable": 0.8038277511961722,
+     "precision": 0.6232980332829047
+    },
+    "keyword": {
+     "correct": 0.7665589660743134,
+     "wrong_entity": 0.2334410339256866,
+     "abstain_answerable": 0.0,
+     "false_answer_unanswerable": 1.0,
+     "precision": 0.6558396682791984
+    },
+    "synonym": {
+     "correct": 0.46365105008077545,
+     "wrong_entity": 0.19709208400646203,
+     "abstain_answerable": 0.3392568659127625,
+     "false_answer_unanswerable": 0.6076555023923444,
+     "precision": 0.5354477611940298
+    }
+   },
+   "entity_span": {
+    "all": {
+     "correct": 0.6655896607431341,
+     "wrong_entity": 0.0210016155088853,
+     "abstain_answerable": 0.3134087237479806,
+     "false_answer_unanswerable": 0.07177033492822966,
+     "precision": 0.9471264367816092
+    },
+    "keyword": {
+     "correct": 0.7665589660743134,
+     "wrong_entity": 0.008077544426494346,
+     "abstain_answerable": 0.22536348949919224,
+     "false_answer_unanswerable": 0.019138755980861243,
+     "precision": 0.9854620976116303
+    },
+    "synonym": {
+     "correct": 0.46365105008077545,
+     "wrong_entity": 0.046849757673667204,
+     "abstain_answerable": 0.4894991922455573,
+     "false_answer_unanswerable": 0.12440191387559808,
+     "precision": 0.8391812865497076
+    }
+   },
+   "rare_term": {
+    "all": {
+     "correct": 0.35487345180398494,
+     "wrong_entity": 0.10608508346795907,
+     "abstain_answerable": 0.539041464728056,
+     "false_answer_unanswerable": 0.3038277511961722,
+     "precision": 0.6703967446592065
+    },
+    "keyword": {
+     "correct": 0.5323101777059773,
+     "wrong_entity": 0.1591276252019386,
+     "abstain_answerable": 0.308562197092084,
+     "false_answer_unanswerable": 0.6076555023923444,
+     "precision": 0.6703967446592065
+    },
+    "synonym": {
+     "correct": 0.0,
+     "wrong_entity": 0.0,
+     "abstain_answerable": 1.0,
+     "false_answer_unanswerable": 0.0,
+     "precision": 1.0
+    }
+   },
+   "n_answerable": 1857,
+   "n_unanswerable": 418
+  },
+  {
+   "seed": 3,
+   "standard": {
+    "all": {
+     "correct": 0.6790522347872914,
+     "wrong_entity": 0.20247711362412493,
+     "abstain_answerable": 0.11847065158858373,
+     "false_answer_unanswerable": 0.7990430622009569,
+     "precision": 0.6397767630644343
+    },
+    "keyword": {
+     "correct": 0.784329563812601,
+     "wrong_entity": 0.21567043618739903,
+     "abstain_answerable": 0.0,
+     "false_answer_unanswerable": 1.0,
+     "precision": 0.6710435383552177
+    },
+    "synonym": {
+     "correct": 0.46849757673667203,
+     "wrong_entity": 0.17609046849757673,
+     "abstain_answerable": 0.3554119547657512,
+     "false_answer_unanswerable": 0.5980861244019139,
+     "precision": 0.5534351145038168
+    }
+   },
+   "entity_span": {
+    "all": {
+     "correct": 0.6790522347872914,
+     "wrong_entity": 0.01938610662358643,
+     "abstain_answerable": 0.30156165858912226,
+     "false_answer_unanswerable": 0.09569377990430622,
+     "precision": 0.9431563201196709
+    },
+    "keyword": {
+     "correct": 0.784329563812601,
+     "wrong_entity": 0.004846526655896607,
+     "abstain_answerable": 0.21082390953150243,
+     "false_answer_unanswerable": 0.028708133971291867,
+     "precision": 0.987792472024415
+    },
+    "synonym": {
+     "correct": 0.46849757673667203,
+     "wrong_entity": 0.048465266558966075,
+     "abstain_answerable": 0.48303715670436187,
+     "false_answer_unanswerable": 0.16267942583732056,
+     "precision": 0.8192090395480226
+    }
+   },
+   "rare_term": {
+    "all": {
+     "correct": 0.36779752288637585,
+     "wrong_entity": 0.09208400646203554,
+     "abstain_answerable": 0.5401184706515886,
+     "false_answer_unanswerable": 0.3181818181818182,
+     "precision": 0.6919959473150963
+    },
+    "keyword": {
+     "correct": 0.5516962843295639,
+     "wrong_entity": 0.1381260096930533,
+     "abstain_answerable": 0.31017770597738287,
+     "false_answer_unanswerable": 0.6363636363636364,
+     "precision": 0.6919959473150963
+    },
+    "synonym": {
+     "correct": 0.0,
+     "wrong_entity": 0.0,
+     "abstain_answerable": 1.0,
+     "false_answer_unanswerable": 0.0,
+     "precision": 1.0
+    }
+   },
+   "n_answerable": 1857,
+   "n_unanswerable": 418
+  },
+  {
+   "seed": 4,
+   "standard": {
+    "all": {
+     "correct": 0.6779752288637587,
+     "wrong_entity": 0.20570813139472266,
+     "abstain_answerable": 0.11631663974151858,
+     "false_answer_unanswerable": 0.8086124401913876,
+     "precision": 0.6361798888327438
+    },
+    "keyword": {
+     "correct": 0.7794830371567044,
+     "wrong_entity": 0.22051696284329564,
+     "abstain_answerable": 0.0,
+     "false_answer_unanswerable": 1.0,
+     "precision": 0.6668970283344852
+    },
+    "synonym": {
+     "correct": 0.47495961227786754,
+     "wrong_entity": 0.17609046849757673,
+     "abstain_answerable": 0.34894991922455576,
+     "false_answer_unanswerable": 0.6172248803827751,
+     "precision": 0.5526315789473685
+    }
+   },
+   "entity_span": {
+    "all": {
+     "correct": 0.6779752288637587,
+     "wrong_entity": 0.01723209477652127,
+     "abstain_answerable": 0.30479267635971996,
+     "false_answer_unanswerable": 0.08133971291866028,
+     "precision": 0.950188679245283
+    },
+    "keyword": {
+     "correct": 0.7794830371567044,
+     "wrong_entity": 0.0032310177705977385,
+     "abstain_answerable": 0.2172859450726979,
+     "false_answer_unanswerable": 0.028708133971291867,
+     "precision": 0.9897435897435898
+    },
+    "synonym": {
+     "correct": 0.47495961227786754,
+     "wrong_entity": 0.045234248788368334,
+     "abstain_answerable": 0.4798061389337641,
+     "false_answer_unanswerable": 0.1339712918660287,
+     "precision": 0.84
+    }
+   },
+   "rare_term": {
+    "all": {
+     "correct": 0.3559504577275175,
+     "wrong_entity": 0.1050080775444265,
+     "abstain_answerable": 0.539041464728056,
+     "false_answer_unanswerable": 0.29904306220095694,
+     "precision": 0.6738022426095821
+    },
+    "keyword": {
+     "correct": 0.5339256865912763,
+     "wrong_entity": 0.15751211631663975,
+     "abstain_answerable": 0.308562197092084,
+     "false_answer_unanswerable": 0.5980861244019139,
+     "precision": 0.6738022426095821
+    },
+    "synonym": {
+     "correct": 0.0,
+     "wrong_entity": 0.0,
+     "abstain_answerable": 1.0,
+     "false_answer_unanswerable": 0.0,
+     "precision": 1.0
+    }
+   },
+   "n_answerable": 1857,
+   "n_unanswerable": 418
+  },
+  {
+   "seed": 5,
+   "standard": {
+    "all": {
+     "correct": 0.6731287022078621,
+     "wrong_entity": 0.2105546580506193,
+     "abstain_answerable": 0.11631663974151858,
+     "false_answer_unanswerable": 0.8038277511961722,
+     "precision": 0.6322711178553364
+    },
+    "keyword": {
+     "correct": 0.7754442649434572,
+     "wrong_entity": 0.2245557350565428,
+     "abstain_answerable": 0.0,
+     "false_answer_unanswerable": 1.0,
+     "precision": 0.663441603317208
+    },
+    "synonym": {
+     "correct": 0.46849757673667203,
+     "wrong_entity": 0.1825525040387722,
+     "abstain_answerable": 0.34894991922455576,
+     "false_answer_unanswerable": 0.6076555023923444,
+     "precision": 0.5471698113207547
+    }
+   },
+   "entity_span": {
+    "all": {
+     "correct": 0.6731287022078621,
+     "wrong_entity": 0.013462574044157244,
+     "abstain_answerable": 0.3134087237479806,
+     "false_answer_unanswerable": 0.07177033492822966,
+     "precision": 0.9578544061302682
+    },
+    "keyword": {
+     "correct": 0.7754442649434572,
+     "wrong_entity": 0.0,
+     "abstain_answerable": 0.2245557350565428,
+     "false_answer_unanswerable": 0.023923444976076555,
+     "precision": 0.9948186528497409
+    },
+    "synonym": {
+     "correct": 0.46849757673667203,
+     "wrong_entity": 0.04038772213247173,
+     "abstain_answerable": 0.4911147011308562,
+     "false_answer_unanswerable": 0.11961722488038277,
+     "precision": 0.8529411764705882
+    }
+   },
+   "rare_term": {
+    "all": {
+     "correct": 0.35487345180398494,
+     "wrong_entity": 0.10285406569736133,
+     "abstain_answerable": 0.5422724824986538,
+     "false_answer_unanswerable": 0.31100478468899523,
+     "precision": 0.6724489795918367
+    },
+    "keyword": {
+     "correct": 0.5323101777059773,
+     "wrong_entity": 0.154281098546042,
+     "abstain_answerable": 0.3134087237479806,
+     "false_answer_unanswerable": 0.6220095693779905,
+     "precision": 0.6724489795918367
+    },
+    "synonym": {
+     "correct": 0.0,
+     "wrong_entity": 0.0,
+     "abstain_answerable": 1.0,
+     "false_answer_unanswerable": 0.0,
+     "precision": 1.0
+    }
+   },
+   "n_answerable": 1857,
+   "n_unanswerable": 418
+  }
+ ],
+ "heldout_corpus": [
+  {
+   "seed": 1,
+   "standard": {
+    "all": {
+     "correct": 0.5579710144927537,
+     "wrong_entity": 0.007246376811594203,
+     "abstain_answerable": 0.43478260869565216,
+     "false_answer_unanswerable": 0.5434782608695652,
+     "precision": 0.7475728155339806
+    },
+    "keyword": {
+     "correct": 0.9855072463768116,
+     "wrong_entity": 0.014492753623188406,
+     "abstain_answerable": 0.0,
+     "false_answer_unanswerable": 1.0,
+     "precision": 0.7391304347826086
+    },
+    "synonym": {
+     "correct": 0.13043478260869565,
+     "wrong_entity": 0.0,
+     "abstain_answerable": 0.8695652173913043,
+     "false_answer_unanswerable": 0.08695652173913043,
+     "precision": 0.8181818181818182
+    }
+   },
+   "entity_span": {
+    "all": {
+     "correct": 0.5579710144927537,
+     "wrong_entity": 0.007246376811594203,
+     "abstain_answerable": 0.43478260869565216,
+     "false_answer_unanswerable": 0.3695652173913043,
+     "precision": 0.8105263157894737
+    },
+    "keyword": {
+     "correct": 0.9855072463768116,
+     "wrong_entity": 0.014492753623188406,
+     "abstain_answerable": 0.0,
+     "false_answer_unanswerable": 0.7391304347826086,
+     "precision": 0.7906976744186046
+    },
+    "synonym": {
+     "correct": 0.13043478260869565,
+     "wrong_entity": 0.0,
+     "abstain_answerable": 0.8695652173913043,
+     "false_answer_unanswerable": 0.0,
+     "precision": 1.0
+    }
+   },
+   "rare_term": {
+    "all": {
+     "correct": 0.427536231884058,
+     "wrong_entity": 0.007246376811594203,
+     "abstain_answerable": 0.5652173913043478,
+     "false_answer_unanswerable": 0.34782608695652173,
+     "precision": 0.7763157894736842
+    },
+    "keyword": {
+     "correct": 0.855072463768116,
+     "wrong_entity": 0.014492753623188406,
+     "abstain_answerable": 0.13043478260869565,
+     "false_answer_unanswerable": 0.6956521739130435,
+     "precision": 0.7763157894736842
+    },
+    "synonym": {
+     "correct": 0.0,
+     "wrong_entity": 0.0,
+     "abstain_answerable": 1.0,
+     "false_answer_unanswerable": 0.0,
+     "precision": 1.0
+    }
+   },
+   "n_answerable": 138,
+   "n_unanswerable": 46
+  },
+  {
+   "seed": 2,
+   "standard": {
+    "all": {
+     "correct": 0.5434782608695652,
+     "wrong_entity": 0.021739130434782608,
+     "abstain_answerable": 0.43478260869565216,
+     "false_answer_unanswerable": 0.5434782608695652,
+     "precision": 0.7281553398058253
+    },
+    "keyword": {
+     "correct": 0.9565217391304348,
+     "wrong_entity": 0.043478260869565216,
+     "abstain_answerable": 0.0,
+     "false_answer_unanswerable": 1.0,
+     "precision": 0.717391304347826
+    },
+    "synonym": {
+     "correct": 0.13043478260869565,
+     "wrong_entity": 0.0,
+     "abstain_answerable": 0.8695652173913043,
+     "false_answer_unanswerable": 0.08695652173913043,
+     "precision": 0.8181818181818182
+    }
+   },
+   "entity_span": {
+    "all": {
+     "correct": 0.5434782608695652,
+     "wrong_entity": 0.021739130434782608,
+     "abstain_answerable": 0.43478260869565216,
+     "false_answer_unanswerable": 0.3695652173913043,
+     "precision": 0.7894736842105263
+    },
+    "keyword": {
+     "correct": 0.9565217391304348,
+     "wrong_entity": 0.043478260869565216,
+     "abstain_answerable": 0.0,
+     "false_answer_unanswerable": 0.7391304347826086,
+     "precision": 0.7674418604651163
+    },
+    "synonym": {
+     "correct": 0.13043478260869565,
+     "wrong_entity": 0.0,
+     "abstain_answerable": 0.8695652173913043,
+     "false_answer_unanswerable": 0.0,
+     "precision": 1.0
+    }
+   },
+   "rare_term": {
+    "all": {
+     "correct": 0.41304347826086957,
+     "wrong_entity": 0.021739130434782608,
+     "abstain_answerable": 0.5652173913043478,
+     "false_answer_unanswerable": 0.391304347826087,
+     "precision": 0.7307692307692307
+    },
+    "keyword": {
+     "correct": 0.8260869565217391,
+     "wrong_entity": 0.043478260869565216,
+     "abstain_answerable": 0.13043478260869565,
+     "false_answer_unanswerable": 0.782608695652174,
+     "precision": 0.7307692307692307
+    },
+    "synonym": {
+     "correct": 0.0,
+     "wrong_entity": 0.0,
+     "abstain_answerable": 1.0,
+     "false_answer_unanswerable": 0.0,
+     "precision": 1.0
+    }
+   },
+   "n_answerable": 138,
+   "n_unanswerable": 46
+  },
+  {
+   "seed": 3,
+   "standard": {
+    "all": {
+     "correct": 0.5507246376811594,
+     "wrong_entity": 0.028985507246376812,
+     "abstain_answerable": 0.42028985507246375,
+     "false_answer_unanswerable": 0.5,
+     "precision": 0.7378640776699029
+    },
+    "keyword": {
+     "correct": 0.9710144927536232,
+     "wrong_entity": 0.028985507246376812,
+     "abstain_answerable": 0.0,
+     "false_answer_unanswerable": 0.9565217391304348,
+     "precision": 0.7362637362637363
+    },
+    "synonym": {
+     "correct": 0.13043478260869565,
+     "wrong_entity": 0.028985507246376812,
+     "abstain_answerable": 0.8405797101449275,
+     "false_answer_unanswerable": 0.043478260869565216,
+     "precision": 0.75
+    }
+   },
+   "entity_span": {
+    "all": {
+     "correct": 0.5507246376811594,
+     "wrong_entity": 0.021739130434782608,
+     "abstain_answerable": 0.427536231884058,
+     "false_answer_unanswerable": 0.34782608695652173,
+     "precision": 0.8
+    },
+    "keyword": {
+     "correct": 0.9710144927536232,
+     "wrong_entity": 0.028985507246376812,
+     "abstain_answerable": 0.0,
+     "false_answer_unanswerable": 0.6956521739130435,
+     "precision": 0.788235294117647
+    },
+    "synonym": {
+     "correct": 0.13043478260869565,
+     "wrong_entity": 0.014492753623188406,
+     "abstain_answerable": 0.855072463768116,
+     "false_answer_unanswerable": 0.0,
+     "precision": 0.9
+    }
+   },
+   "rare_term": {
+    "all": {
+     "correct": 0.427536231884058,
+     "wrong_entity": 0.007246376811594203,
+     "abstain_answerable": 0.5652173913043478,
+     "false_answer_unanswerable": 0.34782608695652173,
+     "precision": 0.7763157894736842
+    },
+    "keyword": {
+     "correct": 0.855072463768116,
+     "wrong_entity": 0.014492753623188406,
+     "abstain_answerable": 0.13043478260869565,
+     "false_answer_unanswerable": 0.6956521739130435,
+     "precision": 0.7763157894736842
+    },
+    "synonym": {
+     "correct": 0.0,
+     "wrong_entity": 0.0,
+     "abstain_answerable": 1.0,
+     "false_answer_unanswerable": 0.0,
+     "precision": 1.0
+    }
+   },
+   "n_answerable": 138,
+   "n_unanswerable": 46
+  },
+  {
+   "seed": 4,
+   "standard": {
+    "all": {
+     "correct": 0.5652173913043478,
+     "wrong_entity": 0.0,
+     "abstain_answerable": 0.43478260869565216,
+     "false_answer_unanswerable": 0.5217391304347826,
+     "precision": 0.7647058823529411
+    },
+    "keyword": {
+     "correct": 1.0,
+     "wrong_entity": 0.0,
+     "abstain_answerable": 0.0,
+     "false_answer_unanswerable": 1.0,
+     "precision": 0.75
+    },
+    "synonym": {
+     "correct": 0.13043478260869565,
+     "wrong_entity": 0.0,
+     "abstain_answerable": 0.8695652173913043,
+     "false_answer_unanswerable": 0.043478260869565216,
+     "precision": 0.9
+    }
+   },
+   "entity_span": {
+    "all": {
+     "correct": 0.5652173913043478,
+     "wrong_entity": 0.0,
+     "abstain_answerable": 0.43478260869565216,
+     "false_answer_unanswerable": 0.3695652173913043,
+     "precision": 0.8210526315789474
+    },
+    "keyword": {
+     "correct": 1.0,
+     "wrong_entity": 0.0,
+     "abstain_answerable": 0.0,
+     "false_answer_unanswerable": 0.7391304347826086,
+     "precision": 0.8023255813953488
+    },
+    "synonym": {
+     "correct": 0.13043478260869565,
+     "wrong_entity": 0.0,
+     "abstain_answerable": 0.8695652173913043,
+     "false_answer_unanswerable": 0.0,
+     "precision": 1.0
+    }
+   },
+   "rare_term": {
+    "all": {
+     "correct": 0.43478260869565216,
+     "wrong_entity": 0.0,
+     "abstain_answerable": 0.5652173913043478,
+     "false_answer_unanswerable": 0.34782608695652173,
+     "precision": 0.7894736842105263
+    },
+    "keyword": {
+     "correct": 0.8695652173913043,
+     "wrong_entity": 0.0,
+     "abstain_answerable": 0.13043478260869565,
+     "false_answer_unanswerable": 0.6956521739130435,
+     "precision": 0.7894736842105263
+    },
+    "synonym": {
+     "correct": 0.0,
+     "wrong_entity": 0.0,
+     "abstain_answerable": 1.0,
+     "false_answer_unanswerable": 0.0,
+     "precision": 1.0
+    }
+   },
+   "n_answerable": 138,
+   "n_unanswerable": 46
+  },
+  {
+   "seed": 5,
+   "standard": {
+    "all": {
+     "correct": 0.5217391304347826,
+     "wrong_entity": 0.043478260869565216,
+     "abstain_answerable": 0.43478260869565216,
+     "false_answer_unanswerable": 0.4782608695652174,
+     "precision": 0.72
+    },
+    "keyword": {
+     "correct": 0.9420289855072463,
+     "wrong_entity": 0.057971014492753624,
+     "abstain_answerable": 0.0,
+     "false_answer_unanswerable": 0.9130434782608695,
+     "precision": 0.7222222222222222
+    },
+    "synonym": {
+     "correct": 0.10144927536231885,
+     "wrong_entity": 0.028985507246376812,
+     "abstain_answerable": 0.8695652173913043,
+     "false_answer_unanswerable": 0.043478260869565216,
+     "precision": 0.7
+    }
+   },
+   "entity_span": {
+    "all": {
+     "correct": 0.5217391304347826,
+     "wrong_entity": 0.028985507246376812,
+     "abstain_answerable": 0.4492753623188406,
+     "false_answer_unanswerable": 0.32608695652173914,
+     "precision": 0.7912087912087912
+    },
+    "keyword": {
+     "correct": 0.9420289855072463,
+     "wrong_entity": 0.057971014492753624,
+     "abstain_answerable": 0.0,
+     "false_answer_unanswerable": 0.6521739130434783,
+     "precision": 0.7738095238095238
+    },
+    "synonym": {
+     "correct": 0.10144927536231885,
+     "wrong_entity": 0.0,
+     "abstain_answerable": 0.8985507246376812,
+     "false_answer_unanswerable": 0.0,
+     "precision": 1.0
+    }
+   },
+   "rare_term": {
+    "all": {
+     "correct": 0.42028985507246375,
+     "wrong_entity": 0.014492753623188406,
+     "abstain_answerable": 0.5652173913043478,
+     "false_answer_unanswerable": 0.2608695652173913,
+     "precision": 0.8055555555555556
+    },
+    "keyword": {
+     "correct": 0.8405797101449275,
+     "wrong_entity": 0.028985507246376812,
+     "abstain_answerable": 0.13043478260869565,
+     "false_answer_unanswerable": 0.5217391304347826,
+     "precision": 0.8055555555555556
+    },
+    "synonym": {
+     "correct": 0.0,
+     "wrong_entity": 0.0,
+     "abstain_answerable": 1.0,
+     "false_answer_unanswerable": 0.0,
+     "precision": 1.0
+    }
+   },
+   "n_answerable": 138,
+   "n_unanswerable": 46
+  }
+ ],
+ "chosen_threshold": 0.01
+}

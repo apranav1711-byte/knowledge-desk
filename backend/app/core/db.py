@@ -247,10 +247,14 @@ def _fts_query(text: str) -> str | None:
     return " OR ".join(f'"{w}"' for w in words) or None
 
 
+RRF_K = 60        # reciprocal rank fusion constant
+CANDIDATES = 24   # depth of each ranked list before fusion
+
+
 def _match_chunks(c: sqlite3.Connection, qvec, query: str, tenant: str, roles: list[str], k: int, mode: str = "hybrid") -> list[dict]:
-    """Hybrid retrieval: dense cosine + BM25 full-text, fused with reciprocal rank fusion (k=60).
-    PRE-filtering: only chunks of ready documents in this tenant whose allowed_roles include the caller's role
-    are selected from the database at all."""
+    """Hybrid retrieval: dense cosine + BM25 full-text, fused with reciprocal rank fusion (RRF_K).
+    PRE-filtering: both the vector scoring and the full-text ranking only ever see chunks of ready documents in this
+    tenant whose allowed_roles include the caller's role. (BM25's IDF statistics are still index-wide; see the paper.)"""
     marks = ",".join("?" * len(roles)) or "''"
     rows = c.execute(
         f"""select c.id, c.document_id, c.page, c.section, c.kind, c.content, c.classification, c.embedding, d.title
@@ -265,23 +269,27 @@ def _match_chunks(c: sqlite3.Connection, qvec, query: str, tenant: str, roles: l
     mat = np.frombuffer(b"".join(r["embedding"] for r in rows), dtype=np.float32).reshape(len(rows), -1)
     q = np.asarray(qvec, dtype=np.float32)
     sims = mat @ q / ((np.linalg.norm(mat, axis=1) * (np.linalg.norm(q) or 1.0)) + 1e-12)
-    dense_rank = {ids[i]: n + 1 for n, i in enumerate(np.argsort(-sims)[:24])}
+    dense_rank = {ids[i]: n + 1 for n, i in enumerate(np.argsort(-sims)[:CANDIDATES])}
 
     lex_score, lex_rank = {}, {}
     fq = _fts_query(query)
     if fq:
-        allowed = set(ids)
-        hits = c.execute("select chunk_id, bm25(chunks_fts) s from chunks_fts where chunks_fts match ? order by s limit 500",
-                         (fq,)).fetchall()
+        # the role filter is part of the full-text query itself, so restricted passages are never ranked
+        hits = c.execute(
+            f"""select f.chunk_id, bm25(chunks_fts) s
+                  from chunks_fts f join chunks c on c.id = f.chunk_id join documents d on d.id = c.document_id
+                 where chunks_fts match ? and c.tenant_id = ? and d.status = 'ready'
+                   and exists (select 1 from json_each(c.allowed_roles) j where j.value in ({marks}))
+                 order by s limit ?""",
+            (fq, tenant, *roles, CANDIDATES)).fetchall()
         for cid, s in hits:
-            if cid in allowed and len(lex_rank) < 24:
-                lex_rank[cid], lex_score[cid] = len(lex_rank) + 1, -float(s)
+            lex_rank[cid], lex_score[cid] = len(lex_rank) + 1, -float(s)
 
     if mode == "dense":  # ablations used in the evaluation; production always uses "hybrid"
         lex_rank = {}
     elif mode == "lexical":
         dense_rank = {}
-    fused = {i: (1 / (60 + dense_rank[i]) if i in dense_rank else 0) + (1 / (60 + lex_rank[i]) if i in lex_rank else 0)
+    fused = {i: (1 / (RRF_K + dense_rank[i]) if i in dense_rank else 0) + (1 / (RRF_K + lex_rank[i]) if i in lex_rank else 0)
              for i in set(dense_rank) | set(lex_rank)}
     pos = {cid: n for n, cid in enumerate(ids)}
     out = []

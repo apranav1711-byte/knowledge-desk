@@ -115,6 +115,7 @@ if "E5_scaling" in R:
     fig.tight_layout(); fig.savefig(OUT_F / "scaling.pdf"); plt.close(fig)
 
 exec(compile((HERE / "artifacts_extra.py").read_text(encoding="utf-8"), "artifacts_extra.py", "exec"))
+exec(compile((HERE / "artifacts_extra2.py").read_text(encoding="utf-8"), "artifacts_extra2.py", "exec"))
 
 # ---------------- summary numbers for the text
 facts = {"seeds": len(S), "docs": S[0]["docs"], "chunks_mean": round(st.mean(s["chunks"] for s in S)), "facts": S[0]["facts"],

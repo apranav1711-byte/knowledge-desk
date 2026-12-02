@@ -101,4 +101,5 @@ async def main():
     (HERE / "results_guard.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
     print("wrote results_guard.json")
 
-asyncio.run(main())
+if __name__ == "__main__":
+    asyncio.run(main())

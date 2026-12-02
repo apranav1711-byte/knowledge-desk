@@ -1,0 +1,14 @@
+\begin{tabular}{lrrr}
+\toprule
+Comparison (second minus first) & $\Delta$ (pts) & 95\% CI & $p$ (Holm)\\
+\midrule
+Hybrid vs BM25, R@1, keyword-aligned & -3.7 & [-4.8, -2.6] & $<10^{-4}$\\
+Hybrid vs BM25, R@1, synonym & +6.2 & [+4.6, +7.8] & $<10^{-4}$\\
+Hybrid vs dense, R@1, keyword-aligned & +6.7 & [+5.7, +7.6] & $<10^{-4}$\\
+Hybrid vs dense, R@1, synonym & +3.8 & [+2.3, +5.3] & $<10^{-4}$\\
+Pre- vs post-filtering, correct at k=1 & +0.8 & [+0.7, +0.9] & $<10^{-4}$\\
+Entity-span vs standard, wrong-entity answers & -19.8 & [-20.6, -18.9] & $<10^{-4}$\\
+Entity-span vs standard, correct answers & +0.0 & [+0.0, +0.0] & $1.000$\\
+Entity-span vs standard, false answers (unanswerable) & -72.9 & [-74.8, -71.0] & $<10^{-4}$\\
+\bottomrule
+\end{tabular}
