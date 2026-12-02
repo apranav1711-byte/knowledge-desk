@@ -1,0 +1,14 @@
+id,question,answerable,answer_span,answer_key,source_file,style,writer,checked_by,notes
+p01,How many paid vacation days do full-time staff get each year?,yes,Full-time employees receive 24 days of paid annual leave per calendar year.,24 days,../../../backend/demo/leave-policy.md,rephrased,pilot,pilot,
+p02,When do carry-forward leave days expire?,yes,Carry-forward days expire on 31 March.,31 March,../../../backend/demo/leave-policy.md,keyword,pilot,pilot,
+p03,How many days a week may employees work remotely?,yes,Employees may work remotely for 2 days per week with their manager's approval.,2 days,../../../backend/demo/remote-work.md,keyword,pilot,pilot,
+p04,During which hours must remote staff be reachable for collaboration?,yes,Core collaboration hours are 10:00 to 16:00 India Standard Time.,10:00 to 16:00,../../../backend/demo/remote-work.md,rephrased,pilot,pilot,
+p05,How much can I spend on food per day when travelling within India?,yes,"The daily meal allowance is INR 1,800 for domestic travel.","1,800",../../../backend/sample_uploads/travel-and-expense-policy.md,rephrased,pilot,pilot,
+p06,What is the hotel room limit for domestic travel?,yes,"For domestic travel, the reimbursable hotel room limit is INR 8,500 per night excluding taxes.","8,500",../../../backend/sample_uploads/supplier-travel-policy.pdf,keyword,pilot,pilot,
+p07,How quickly must a lost laptop be reported?,yes,A lost or stolen laptop must be reported to the Service Desk and the line manager within one hour of discovery.,one hour,../../../backend/sample_uploads/onboarding-equipment.txt,keyword,pilot,pilot,
+p08,When is director approval required for a purchase?,yes,"Director approval is required for any purchase above INR 250,000, any non-budgeted commitment, or a contract term longer than twelve months.","250,000",../../../backend/sample_uploads/management-approval-matrix.pdf,keyword,pilot,pilot,
+p09,How much money does Engineering get for training each quarter?,yes,"The quarterly training budget for the Engineering department is INR 300,000.","300,000",../../../backend/demo/department-budget.md,rephrased,pilot,pilot,
+p10,What is the base salary band for Grade G7?,yes,"The annual base salary band for Grade G7 is INR 1,200,000 to INR 1,800,000.","1,200,000",../../../backend/demo/compensation-bands.md,keyword,pilot,pilot,
+p11,How much will be invested in Project Cedar?,yes,"The planned expansion budget for Project Cedar is INR 25,000,000.","25,000,000",../../../backend/demo/expansion-strategy.md,rephrased,pilot,pilot,
+p12,Does the company reimburse gym memberships?,no,,,,keyword,pilot,pilot,not covered by any document
+p13,How many weeks of parental leave are offered?,no,,,,rephrased,pilot,pilot,not covered by any document

@@ -1,0 +1,10 @@
+file,classification,rationale,source_url,license,retrieved_on
+../../../backend/demo/leave-policy.md,General_Internal,applies to all staff,project demo document (synthetic),project,2026-12-02
+../../../backend/demo/remote-work.md,General_Internal,applies to all staff,project demo document (synthetic),project,2026-12-02
+../../../backend/sample_uploads/travel-and-expense-policy.md,General_Internal,applies to all staff,project demo document (synthetic),project,2026-12-02
+../../../backend/sample_uploads/supplier-travel-policy.pdf,General_Internal,applies to all staff,project demo document (synthetic),project,2026-12-02
+../../../backend/sample_uploads/onboarding-equipment.txt,Public,general information,project demo document (synthetic),project,2026-12-02
+../../../backend/sample_uploads/management-approval-matrix.pdf,Management,spending authority,project demo document (synthetic),project,2026-12-02
+../../../backend/demo/department-budget.md,Management,department budgets,project demo document (synthetic),project,2026-12-02
+../../../backend/demo/compensation-bands.md,HR_Confidential,salary information,project demo document (synthetic),project,2026-12-02
+../../../backend/demo/expansion-strategy.md,Restricted,strategic plan,project demo document (synthetic),project,2026-12-02

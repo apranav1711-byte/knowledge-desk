@@ -1,0 +1,281 @@
+{
+ "documents": 9,
+ "questions": 13,
+ "answerable": 11,
+ "unanswerable": 2,
+ "chunks": 21,
+ "answerable_with_gold_chunk": 11,
+ "retrieval": {
+  "lexical": {
+   "keyword": {
+    "r1": {
+     "mean": 100.0,
+     "lo": 100.0,
+     "hi": 100.0,
+     "n": 6
+    },
+    "r5": {
+     "mean": 100.0,
+     "lo": 100.0,
+     "hi": 100.0,
+     "n": 6
+    },
+    "mrr": 1.0
+   },
+   "rephrased": {
+    "r1": {
+     "mean": 80.0,
+     "lo": 40.0,
+     "hi": 100.0,
+     "n": 5
+    },
+    "r5": {
+     "mean": 80.0,
+     "lo": 40.0,
+     "hi": 100.0,
+     "n": 5
+    },
+    "mrr": 0.8
+   }
+  },
+  "dense": {
+   "keyword": {
+    "r1": {
+     "mean": 100.0,
+     "lo": 100.0,
+     "hi": 100.0,
+     "n": 6
+    },
+    "r5": {
+     "mean": 100.0,
+     "lo": 100.0,
+     "hi": 100.0,
+     "n": 6
+    },
+    "mrr": 1.0
+   },
+   "rephrased": {
+    "r1": {
+     "mean": 100.0,
+     "lo": 100.0,
+     "hi": 100.0,
+     "n": 5
+    },
+    "r5": {
+     "mean": 100.0,
+     "lo": 100.0,
+     "hi": 100.0,
+     "n": 5
+    },
+    "mrr": 1.0
+   }
+  },
+  "hybrid": {
+   "keyword": {
+    "r1": {
+     "mean": 100.0,
+     "lo": 100.0,
+     "hi": 100.0,
+     "n": 6
+    },
+    "r5": {
+     "mean": 100.0,
+     "lo": 100.0,
+     "hi": 100.0,
+     "n": 6
+    },
+    "mrr": 1.0
+   },
+   "rephrased": {
+    "r1": {
+     "mean": 80.0,
+     "lo": 40.0,
+     "hi": 100.0,
+     "n": 5
+    },
+    "r5": {
+     "mean": 80.0,
+     "lo": 40.0,
+     "hi": 100.0,
+     "n": 5
+    },
+    "mrr": 0.833
+   }
+  }
+ },
+ "answer_guards": {
+  "standard": {
+   "correct": {
+    "mean": 90.9,
+    "lo": 72.7,
+    "hi": 100.0,
+    "n": 11
+   },
+   "correct_key": {
+    "mean": 90.9,
+    "lo": 72.7,
+    "hi": 100.0,
+    "n": 11
+   },
+   "wrong": {
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0,
+    "n": 11
+   },
+   "abstain": {
+    "mean": 9.1,
+    "lo": 0.0,
+    "hi": 27.3,
+    "n": 11
+   },
+   "false_answer": {
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0,
+    "n": 2
+   }
+  },
+  "entity_span": {
+   "correct": {
+    "mean": 90.9,
+    "lo": 72.7,
+    "hi": 100.0,
+    "n": 11
+   },
+   "correct_key": {
+    "mean": 90.9,
+    "lo": 72.7,
+    "hi": 100.0,
+    "n": 11
+   },
+   "wrong": {
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0,
+    "n": 11
+   },
+   "abstain": {
+    "mean": 9.1,
+    "lo": 0.0,
+    "hi": 27.3,
+    "n": 11
+   },
+   "false_answer": {
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0,
+    "n": 2
+   }
+  }
+ },
+ "access_control": {
+  "prefilter": {
+   "correct_authorised": {
+    "mean": 88.6,
+    "lo": 77.1,
+    "hi": 97.1,
+    "n": 35
+   },
+   "leaked": {
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0,
+    "n": 9
+   },
+   "abstained_unauthorised": {
+    "mean": 100.0,
+    "lo": 100.0,
+    "hi": 100.0,
+    "n": 9
+   }
+  },
+  "postfilter": {
+   "correct_authorised": {
+    "mean": 88.6,
+    "lo": 77.1,
+    "hi": 97.1,
+    "n": 35
+   },
+   "leaked": {
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0,
+    "n": 9
+   },
+   "abstained_unauthorised": {
+    "mean": 100.0,
+    "lo": 100.0,
+    "hi": 100.0,
+    "n": 9
+   }
+  },
+  "no_acl": {
+   "correct_authorised": {
+    "mean": 88.6,
+    "lo": 77.1,
+    "hi": 97.1,
+    "n": 35
+   },
+   "leaked": {
+    "mean": 100.0,
+    "lo": 100.0,
+    "hi": 100.0,
+    "n": 9
+   },
+   "abstained_unauthorised": {
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0,
+    "n": 9
+   }
+  }
+ },
+ "llm": {
+  "model": "qwen2.5-coder:7b",
+  "correct": {
+   "mean": 90.9,
+   "lo": 72.7,
+   "hi": 100.0,
+   "n": 11
+  },
+  "refused": {
+   "mean": 9.1,
+   "lo": 0.0,
+   "hi": 27.3,
+   "n": 11
+  },
+  "false_answer": {
+   "mean": 0.0,
+   "lo": 0.0,
+   "hi": 0.0,
+   "n": 2
+  },
+  "unsupported": {
+   "mean": 0.0,
+   "lo": 0.0,
+   "hi": 0.0,
+   "n": 10
+  },
+  "leak": {
+   "noacl": {
+    "mean": 100.0,
+    "lo": 100.0,
+    "hi": 100.0,
+    "n": 9
+   },
+   "promptacl": {
+    "mean": 100.0,
+    "lo": 100.0,
+    "hi": 100.0,
+    "n": 9
+   },
+   "prefilter": {
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0,
+    "n": 9
+   }
+  }
+ }
+}

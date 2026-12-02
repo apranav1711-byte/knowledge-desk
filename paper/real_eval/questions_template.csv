@@ -1,0 +1,3 @@
+id,question,answerable,answer_span,answer_key,source_file,style,writer,checked_by,notes
+q001,How many vacation days do new employees get?,yes,"Full-time employees receive 24 days of paid annual leave per calendar year.",24 days,example-leave-policy.pdf,rephrased,Name A,Name B,
+q002,Is there a reimbursement for gym memberships?,no,,,,keyword,Name A,Name B,not covered by any document
